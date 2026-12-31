@@ -166,12 +166,12 @@ OK   [sentinel_health] no loop errors in current run
         source: C:\osquery-audit\sentinel.out
 OK   [sentinel_health] watcher_state is fresh
         source: C:\osquery-audit\watcher_state.json
-OK   [watermarks] high-water: alerts 942 KB, sentinel_out 194 KB, snapshots 9618 KB, snetd 184 KB, disk low 169.9 GB (new this run: snapshots)
-OK   [alert_trend] alerts grew +0 KB since last run (now 942 KB)
+OK   [watermarks] high-water: alerts 942 KB, sentinel_out 194 KB, snapshots 9738 KB, snetd 184 KB, disk low 169.9 GB (new this run: alerts, sentinel_out, snapshots, snetd)
+OK   [alert_trend] alerts grew +1 KB since last run (now 943 KB)
         source: C:\osquery-audit\alerts.jsonl
 OK   [docker] snowflake-proxy: Up 7 hours
 OK   [docker] searxng: Up 7 hours
-OK   [disk] 169.9 GB free (+0.0 GB since last run)
+OK   [disk] 169.9 GB free (-0.0 GB since last run)
         source: C:
 OK   [process_events] 500 process creation event(s) in window
 OK   [process_events] no suspicious command lines
@@ -182,22 +182,22 @@ OK   [bound_ports] no new listening ports since baseline
 OK   [scriptblock_events] 362 script block(s) in window
 OK   [scriptblock_events] no suspicious script blocks
 OK   [network_observer] 500 connection event(s) checked against 3205 listed range(s) in 4 feed(s)
-OK   [network_observer] feeds fresh: oldest 4.7 h
+OK   [network_observer] feeds fresh: oldest 4.9 h
 OK   [network_observer] no connections to listed networks
 OK   [log_bloat] alerts at 942 KB
         source: C:\osquery-audit\alerts.jsonl
 OK   [log_bloat] sentinel_out at 194 KB
         source: C:\osquery-audit\sentinel.out
-OK   [log_bloat] snapshots at 9618 KB
+OK   [log_bloat] snapshots at 9738 KB
         source: C:\Program Files\osquery\log\osqueryd.snapshots.log
 OK   [log_bloat] snetd at 184 KB
         source: C:\ProgramData\spectraNET\snetd.log
-OK   [privacy_tweaks] 21/26 privacy settings hardened
-WARN [privacy_tweaks] pre-installed app suggestions = 1
-WARN [privacy_tweaks] OEM pre-installed apps = 1
-WARN [privacy_tweaks] location permission = Allow [apps lose location access]
-WARN [privacy_tweaks] activity history = Allow [activity history is not collected]
-WARN [privacy_tweaks] cloud optimized content = not set
+WARN [privacy_tweaks] 25/30 privacy settings hardened, 5 open
+WARN [privacy_tweaks] pre-installed app suggestions: Windows may pre-install promoted apps - hardened = 0
+WARN [privacy_tweaks] OEM pre-installed app offers: vendor-flagged app offers may be delivered - hardened = 0
+WARN [privacy_tweaks] location permission: apps may use device location - hardened = Deny [if hardened: apps lose location access]
+WARN [privacy_tweaks] notification access: apps may read your notifications via the notification listener - hardened = Deny [if hardened: notification-listener apps lose access]
+WARN [privacy_tweaks] cloud optimized content (not set): Windows may use cloud-optimized content (default when policy is not set) - hardened = 1
 ============================================================
 VERDICT: AMBER
 ```
