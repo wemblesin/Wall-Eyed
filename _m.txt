@@ -1,6 +1,0 @@
-PATH hardening: resolve docker, sc, wevtutil to absolute paths  
-  
-- new wall_eyed/tools.py: system_binary(name) from SystemRoot/System32; docker_binary(cfg) from config tools.docker or known install locations  
-- all six subprocess call sites take their executable from tools (docker check, sc collector, four wevtutil collectors)  
-- config: new tools.docker key (default null)  
-- SECURITY.md and README updated: the PATH-hijack caveat is now closed  
