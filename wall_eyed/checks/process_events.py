@@ -3,11 +3,14 @@ from __future__ import annotations
 
 from ..report import Finding
 
-RULES = [
+POWERSHELL_NAMES = ("powershell.exe", "pwsh.exe")
+
+PS_RULES = [
     ("download_cradle", ("downloadstring", "invoke-expression", "iex(", "net.webclient", "start-bitstransfer")),
-    ("lolbin_download", ("certutil", "mshta", "regsvr32", "bitsadmin")),
     ("hidden_window", ("-windowstyle hidden", "-w hidden", "-w 1")),
 ]
+
+LOLBINS = ("certutil.exe", "mshta.exe", "regsvr32.exe", "bitsadmin.exe")
 
 ENCODED_FLAGS = ("-enc", "-ec", "-encodedcommand", "--encodedcommand", "-e")
 
@@ -30,6 +33,18 @@ def _encoded_command(cmd):
     return False
 
 
+def _hit_for(name, cmd):
+    if _encoded_command(cmd):
+        return "encoded_command"
+    if name in LOLBINS:
+        return "lolbin_download"
+    if name in POWERSHELL_NAMES:
+        for rule, needles in PS_RULES:
+            if any(n in cmd for n in needles):
+                return rule
+    return None
+
+
 def run(cfg, state, sources):
     events = sources.records("process_events")
     if not events:
@@ -41,14 +56,8 @@ def run(cfg, state, sources):
         cmd = (e.get("cmdline") or "").lower()
         if not cmd:
             continue
-        hit = None
-        if _encoded_command(cmd):
-            hit = "encoded_command"
-        else:
-            for name, needles in RULES:
-                if any(n in cmd for n in needles):
-                    hit = name
-                    break
+        name = (e.get("name") or "").lower()
+        hit = _hit_for(name, cmd)
         if hit:
             flagged += 1
             out.append(Finding("process_events", "amber", hit + ": " + (e.get("name") or "?") + " :: " + cmd[:120]))
