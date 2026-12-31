@@ -54,6 +54,15 @@ python -c "from wall_eyed import config; from wall_eyed.collectors import loop; 
 python -m wall_eyed --config config.standalone.example.json
 ```
 
+### Windows 11 base (built-in collectors only)
+
+```powershell
+cd C:\wall_eyed
+python -c "from wall_eyed import config; from wall_eyed.collectors import loop; loop.write_once(config.load('config.windows11.example.json'))"
+python -m wall_eyed --config config.windows11.example.json
+```
+
+
 ### Native event collectors (elevated)
 
 The 4688 / 5156 / 5158 / 4104 collectors read the event logs, so they must run elevated or as SYSTEM. Their output is the same newline-delimited snapshot file the reader already understands, so the verdict run stays unprivileged:
@@ -121,7 +130,7 @@ They are gated by the `native_events` config block (`enabled`, `lookback_minutes
 
 ## What the example presets assume
 
-Wall-Eyed reads *signals*, not products. A signal is a file or an event log it can look at; the config says where that file is. The shipped presets (`config.example.json`, `config.standalone.example.json`) point at one particular stack, and a couple of its pieces are not off-the-shelf software:
+Wall-Eyed reads *signals*, not products. A signal is a file or an event log it can look at; the config says where that file is. Two shipped presets (`config.example.json`, `config.standalone.example.json`) point at one particular stack, and a couple of its pieces are not off-the-shelf software. The third, `config.windows11.example.json`, is the plain Windows 11 starting point: built-in collectors only, no external agents.
 
 - **osquery** — third-party. Supplies `processes_running`, `services_inventory`, `registry_run_keys` through its snapshot log.
 - **Sysmon / Windows event logs** — third-party (Sysmon) or built in (Security 4688/5156/5158, PowerShell 4104). Wall-Eyed reads both the same way: parsed events, not a vendor API.
@@ -134,10 +143,11 @@ If your stack differs, you change `paths` and `sources` and the verdict still wo
 
 ## Config
 
-Start from one of the two example presets:
+Start from one of the three example presets:
 
 - `config.example.json` — the workstation full preset (paths — `C:\osquery-audit`, the osquery log, `snetd.log`, `feeds_dir`)
 - `config.standalone.example.json` — the VM standalone preset (collector output in `C:\wall_eyed\data\`)
+- `config.windows11.example.json` — the Windows 11 base preset (built-in collectors only; no external agents)
 
 Key sections: `paths` (where the signal files live), `thresholds`, `sources`, `collectors`, `native_events`, `checks`, `output`.
 
@@ -196,6 +206,7 @@ VERDICT: GREEN
 C:\wall_eyed\
   config.example.json              # workstation full preset
   config.standalone.example.json   # VM preset
+  config.windows11.example.json    # Windows 11 base preset
   pyproject.toml                   # packaging (console script: wall-eyed)
   wall_eyed\
     __init__.py                    # version 0.1.0
