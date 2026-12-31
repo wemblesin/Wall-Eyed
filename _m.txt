@@ -1,5 +1,0 @@
-fix native-event checks from first real run 
- 
-- snapshots: raise MAX_LINE 200k - 4 MiB, collector records are single large lines 
-- connection_events: dedupe, cap at 10, narrow outbound rule to staging paths 
-- binds: read SourceAddress/SourcePort (5158 field names) 
