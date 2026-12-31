@@ -128,12 +128,12 @@ They are gated by the `native_events` config block (`enabled`, `lookback_minutes
 
 ## What the example presets assume
 
-Wall-Eyed reads *signals*, not products. A signal is a file or an event log it can look at; the config says where that file is. Two shipped presets (`config.example.json`, `config.standalone.example.json`) point at one particular stack, and a couple of its pieces are not off-the-shelf software.
+Wall-Eyed reads *signals*, not products. A signal is a file or an event log it can look at; the config says where that file is. Two shipped presets (`config.example.json`, `config.standalone.example.json`) point at one particular stack, and one of its pieces (sentinel) is not off-the-shelf software.
 
 - **osquery** — third-party. Supplies `processes_running`, `services_inventory`, `registry_run_keys` through its snapshot log.
 - **Sysmon / Windows event logs** — third-party (Sysmon) or built in (Security 4688/5156/5158, PowerShell 4104). Wall-Eyed reads both the same way: parsed events, not a vendor API.
 - **sentinel** — not a product you install. It is a homegrown Python watchdog (`sentinel.py`) that tails the osquery snapshots and polls the event logs into `alerts.jsonl`, a state file (`watcher_state.json`) and a log (`sentinel.out`). Where another stack uses a different watcher, point `paths.alerts`, `paths.watcher_state` and `paths.sentinel_out` at that watcher’s output; the `sentinel_health` and `alert_trend` checks only look for loop-error lines and file growth.
-- **snetd / spectraNET** — also homegrown: a network observer that matches connections against public blocklists and writes `snetd.log` plus the feed files in `paths.feeds_dir`. `network_observer` reproduces its alerting half from the same feeds, so you can run that check with or without snetd present.
+- **spectraNET / snetd** — third-party. spectraNET is a product rolled into the ARTEMIS stack; `snetd` is its daemon component, the network observer that matches connections against public blocklists and writes `snetd.log` plus the feed files in `paths.feeds_dir`. `network_observer` reproduces the alerting half from the same feeds, so you can run that check with or without snetd present.
 - **Docker** — third-party. The `docker` check runs `docker ps`; the collectors run `sc query` and `wevtutil qe`. Those three are the only external binaries Wall-Eyed invokes. `sc` and `wevtutil` are resolved to absolute paths (SystemRoot/System32); `docker` comes from `tools.docker` or a known install location.
 
 If your stack differs, you change `paths` and `sources` and the verdict still works; a signal you do not have reports `SKIP`, not an error. The standalone preset is the extreme case: no osquery, no sentinel, no snetd — just the built-in collectors writing to `C:\wall_eyed\data\`.
