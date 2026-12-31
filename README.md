@@ -109,6 +109,7 @@ Plus a `sources` matrix that can be overridden per signal (`osquery`, `sysmon`, 
 | `network_observer` | 5156 destinations against the blocklist feeds | AMBER on a feed match; on stale feeds |
 | `log_bloat` | log sizes vs thresholds | AMBER over amber_kb |
 | `watermarks` | all-time high-water of log sizes; low-water of free disk | always OK; notes when a mark is set |
+| `privacy_tweaks` | read-only Windows privacy/telemetry posture: advertising ID, suggested content, tracking, inking, telemetry level, telemetry service, Delivery Optimization | AMBER where a setting is not hardened; never writes |
 
 Checks are **default-on**: a check runs unless the config sets `enabled: false`. Unconfigured sources show up as SKIP lines, so the report doubles as a running tally of what is present versus what is not initialized yet.
 
@@ -156,7 +157,7 @@ Config loading is BOM-tolerant (`utf-8-sig`), because PowerShell 5.1's `Set-Cont
 Full mode, all signals initialized:
 
 ```
-Wall-Eyed — workstation — GREEN
+Wall-Eyed — workstation — AMBER
 ============================================================
 OK   [services] osqueryd.exe running
 OK   [services] python.exe running
@@ -165,12 +166,12 @@ OK   [sentinel_health] no loop errors in current run
         source: C:\osquery-audit\sentinel.out
 OK   [sentinel_health] watcher_state is fresh
         source: C:\osquery-audit\watcher_state.json
-OK   [watermarks] high-water: alerts 942 KB, sentinel_out 194 KB, snapshots 9568 KB, snetd 184 KB, disk low 169.9 GB
+OK   [watermarks] high-water: alerts 942 KB, sentinel_out 194 KB, snapshots 9618 KB, snetd 184 KB, disk low 169.9 GB (new this run: snapshots)
 OK   [alert_trend] alerts grew +0 KB since last run (now 942 KB)
         source: C:\osquery-audit\alerts.jsonl
 OK   [docker] snowflake-proxy: Up 7 hours
 OK   [docker] searxng: Up 7 hours
-OK   [disk] 169.9 GB free (-0.0 GB since last run)
+OK   [disk] 169.9 GB free (+0.0 GB since last run)
         source: C:
 OK   [process_events] 500 process creation event(s) in window
 OK   [process_events] no suspicious command lines
@@ -181,18 +182,24 @@ OK   [bound_ports] no new listening ports since baseline
 OK   [scriptblock_events] 362 script block(s) in window
 OK   [scriptblock_events] no suspicious script blocks
 OK   [network_observer] 500 connection event(s) checked against 3205 listed range(s) in 4 feed(s)
-OK   [network_observer] feeds fresh: oldest 4.5 h
+OK   [network_observer] feeds fresh: oldest 4.7 h
 OK   [network_observer] no connections to listed networks
 OK   [log_bloat] alerts at 942 KB
         source: C:\osquery-audit\alerts.jsonl
 OK   [log_bloat] sentinel_out at 194 KB
         source: C:\osquery-audit\sentinel.out
-OK   [log_bloat] snapshots at 9568 KB
+OK   [log_bloat] snapshots at 9618 KB
         source: C:\Program Files\osquery\log\osqueryd.snapshots.log
 OK   [log_bloat] snetd at 184 KB
         source: C:\ProgramData\spectraNET\snetd.log
+OK   [privacy_tweaks] 21/26 privacy settings hardened
+WARN [privacy_tweaks] pre-installed app suggestions = 1
+WARN [privacy_tweaks] OEM pre-installed apps = 1
+WARN [privacy_tweaks] location permission = Allow [apps lose location access]
+WARN [privacy_tweaks] activity history = Allow [activity history is not collected]
+WARN [privacy_tweaks] cloud optimized content = not set
 ============================================================
-VERDICT: GREEN
+VERDICT: AMBER
 ```
 
 ## Layout
