@@ -99,7 +99,7 @@ Plus a `sources` matrix that can be overridden per signal (`osquery`, `sysmon`, 
 | check | looks at | verdict |
 |---|---|---|
 | `services` | watch list against the process inventory | AMBER if a watched process is missing |
-| `sentinel_health` | loop errors in `sentinel.out`; freshness of `watcher_state.json` | RED on loop errors; AMBER when state is older than 300 s |
+| `sentinel_health` | loop errors in the current sentinel run (`sentinel.out`, sliced from the last startup banner); freshness of `watcher_state.json` | RED on loop errors; AMBER when state is older than 300 s |
 | `alert_trend` | `alerts.jsonl` size delta since the last run | AMBER above the growth threshold |
 | `docker` | `docker ps` against a container watch list | AMBER if a watched container is down |
 | `disk` | free space on a drive and delta since the last run | AMBER when free space drops by more than 10 GB |
@@ -163,7 +163,7 @@ Wall-Eyed — WORKSTATION — GREEN
 OK   [services] osqueryd.exe running
 OK   [services] python.exe running
 OK   [services] snetd.exe running
-OK   [sentinel_health] no loop errors
+OK   [sentinel_health] no loop errors in current run
         source: C:\osquery-audit\sentinel.out
 OK   [sentinel_health] watcher_state is fresh
         source: C:\osquery-audit\watcher_state.json
