@@ -225,7 +225,7 @@ Runtime state (standalone) lives in `C:\wall_eyed\data\` — `snapshots.jsonl` a
 
 ## Limitations (v0.1)
 
-- `collectors/services.py` leaves `path` empty (parses `sc query` for name and start type only).
+- `collectors/services.py` reads the service list from `sc query` and enriches each name from the registry `Services` key (`ImagePath`, `Start`, `DelayedAutoStart`); a key the current user cannot read (e.g. `VMAuthdService`) leaves `path` and `start_type` blank.
 - Native event checks read from a collector snapshot, not a live query — the collector must run (elevated) before the check sees data.
 - The network observer matches destinations only; it does not measure bytes per application (snetd's metering half is not replicated), and it does not resolve hostnames.
 - Feed matching runs over the 5156 lookback window — a long-lived connection established earlier won't re-match unless it reconnects.
