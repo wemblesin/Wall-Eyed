@@ -3,6 +3,7 @@ from __future__ import annotations
   
 import os  
 import subprocess  
+from ..tools import system_binary
 import xml.etree.ElementTree as ET  
 from datetime import datetime, timedelta, timezone  
   
@@ -13,7 +14,7 @@ QUERY = '*[System[(EventID=4104)]]'
   
 def _wevtutil(args):  
     try:  
-        p = subprocess.run(['wevtutil'] + args, capture_output=True, text=True, timeout=60)  
+        p = subprocess.run([system_binary("wevtutil")] + args, capture_output=True, text=True, timeout=60)  
     except (OSError, subprocess.SubprocessError):  
         return ''  
     return p.stdout or ''  

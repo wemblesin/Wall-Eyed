@@ -1,8 +1,9 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import subprocess
 
 from ..report import Finding
+from ..tools import docker_binary
 
 
 def run(cfg, state, sources) -> list[Finding]:
@@ -10,7 +11,7 @@ def run(cfg, state, sources) -> list[Finding]:
     if not watch:
         return [Finding("docker", "skipped", "no containers configured")]
     try:
-        out = subprocess.run(["docker", "ps", "--format", "{{.Names}} {{.Status}}"],
+        out = subprocess.run([docker_binary(cfg), "ps", "--format", "{{.Names}} {{.Status}}"],
                              capture_output=True, text=True, timeout=20).stdout
     except (OSError, subprocess.SubprocessError):
         return [Finding("docker", "skipped", "docker CLI unavailable")]
@@ -24,7 +25,7 @@ def run(cfg, state, sources) -> list[Finding]:
     findings = []
     for name in watch:
         if name in status:
-            findings.append(Finding("docker", "green", f"{name}: {status[name]}"))
+            findings.append(Finding("docker", "green", name + ": " + status[name]))
         else:
-            findings.append(Finding("docker", "amber", f"{name} container not running"))
+            findings.append(Finding("docker", "amber", name + " container not running"))
     return findings

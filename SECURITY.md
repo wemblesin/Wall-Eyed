@@ -7,7 +7,7 @@ Wall-Eyed reads the signals your machine already produces and prints a verdict. 
 - **Local only.** No socket, HTTP client, or telemetry code: the import set is the Python standard library, plus optional psutil for the collectors and winreg (Windows only).
 - **Read-only toward the system.** The only writes are to paths you configure: the baseline file, the collector output file, and the optional output.write_to report.
 - **No code execution from data.** No eval, exec, or pickle. Snapshot lines and event XML are parsed with json.loads and ElementTree; a parse failure is skipped, not raised.
-- **No shell.** subprocess is called with an argument list and no shell=True, from six fixed call sites: docker ps (docker check), sc query (services collector), and wevtutil qe (each of the four event collectors). The only config-derived value that reaches a command line is native_events.max_events, coerced with int() and passed as /c:N.
+- **No shell.** subprocess is called with an argument list and no shell=True, from six fixed call sites: docker ps (docker check), sc query (services collector), and wevtutil qe (each of the four event collectors). The executable for each is an absolute path from tools.py (SystemRoot/System32 for sc and wevtutil; config tools.docker or a known install path for docker), never a bare name on PATH. The only config-derived values that reach a command line are native_events.max_events, coerced with int() and passed as /c:N, and tools.docker, an explicit path you set.
 - **Bounded input.** Snapshot lines above MAX_LINE (4 MB) are skipped; malformed JSON or XML is dropped.
 
 ## Privilege
@@ -24,7 +24,7 @@ The collector output holds real event content: command lines, PowerShell script 
 
 - Not an enforcer. It reports a verdict; it never blocks, quarantines, or changes settings.
 - No auto-update and no remote config. What you cloned is what runs.
-- docker, sc, and wevtutil resolve through PATH as usual. A planted docker.exe earlier in PATH is the ordinary Windows PATH-hijack surface, not something Wall-Eyed creates.
+- docker, sc, and wevtutil are resolved to absolute paths before they are invoked (see tools.py). sc and wevtutil come from SystemRoot/System32; docker comes from config tools.docker or a known install location. A bare name is used only if no absolute candidate exists.
 
 ## Reporting
 

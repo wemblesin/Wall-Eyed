@@ -1,13 +1,15 @@
-﻿"""collectors.services — the osquery `services_inventory` replacement."""
+"""collectors.services - the osquery services_inventory replacement."""
 from __future__ import annotations
 
 import subprocess
+
+from ..tools import system_binary
 
 
 def collect() -> list[dict]:
     try:
         out = subprocess.run(
-            ["sc", "query", "type=", "service", "state=", "all"],
+            [system_binary("sc"), "query", "type=", "service", "state=", "all"],
             capture_output=True, text=True, timeout=30,
         ).stdout
     except (OSError, subprocess.SubprocessError):

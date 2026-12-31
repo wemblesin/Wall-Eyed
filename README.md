@@ -20,7 +20,7 @@ v0.1.0, schema 0.1.
 - Windows (the collectors use `winreg`, `sc`, and the Security / PowerShell event logs).
 - Python 3.8 or newer, declared in `pyproject.toml`; developed on 3.12.
 - `psutil` — only if you run the collectors (standalone mode): `python -m pip install psutil`
-- Optional: the Docker CLI on PATH if you configure the `docker` check.
+- Optional: the Docker CLI if you configure the `docker` check (found automatically, or set `tools.docker`).
 - **Elevation for the native event collectors only.** Reading the Security and PowerShell Operational logs needs an elevated (or SYSTEM) run; the verdict run itself stays unprivileged.
 
 ## Install
@@ -136,7 +136,7 @@ Wall-Eyed reads *signals*, not products. A signal is a file or an event log it c
 - **Sysmon / Windows event logs** — third-party (Sysmon) or built in (Security 4688/5156/5158, PowerShell 4104). Wall-Eyed reads both the same way: parsed events, not a vendor API.
 - **sentinel** — not a product you install. It is a homegrown Python watchdog (`sentinel.py`) that tails the osquery snapshots and polls the event logs into `alerts.jsonl`, a state file (`watcher_state.json`) and a log (`sentinel.out`). Where another stack uses a different watcher, point `paths.alerts`, `paths.watcher_state` and `paths.sentinel_out` at that watcher’s output; the `sentinel_health` and `alert_trend` checks only look for loop-error lines and file growth.
 - **snetd / spectraNET** — also homegrown: a network observer that matches connections against public blocklists and writes `snetd.log` plus the feed files in `paths.feeds_dir`. `network_observer` reproduces its alerting half from the same feeds, so you can run that check with or without snetd present.
-- **Docker** — third-party. The `docker` check runs `docker ps`; the collectors run `sc query` and `wevtutil qe`. Those three are the only external binaries Wall-Eyed invokes.
+- **Docker** — third-party. The `docker` check runs `docker ps`; the collectors run `sc query` and `wevtutil qe`. Those three are the only external binaries Wall-Eyed invokes. `sc` and `wevtutil` are resolved to absolute paths (SystemRoot/System32); `docker` comes from `tools.docker` or a known install location.
 
 If your stack differs, you change `paths` and `sources` and the verdict still works; a signal you do not have reports `SKIP`, not an error. The standalone preset is the extreme case: no osquery, no sentinel, no snetd — just the built-in collectors writing to `C:\wall_eyed\data\`.
 
@@ -148,7 +148,7 @@ Start from one of the three example presets:
 - `config.standalone.example.json`: the VM standalone preset
 - `config.windows11.example.json`: the Windows 11 base preset
 
-Key sections: `paths` (where the signal files live), `thresholds`, `sources`, `collectors`, `native_events`, `checks`, `output`.
+Key sections: `paths` (where the signal files live), `thresholds`, `sources`, `collectors`, `native_events`, `tools`, `checks`, `output`.
 
 Config loading is BOM-tolerant (`utf-8-sig`), because PowerShell 5.1's `Set-Content -Encoding UTF8` writes a BOM.
 
@@ -166,7 +166,7 @@ OK   [sentinel_health] no loop errors in current run
         source: C:\osquery-audit\sentinel.out
 OK   [sentinel_health] watcher_state is fresh
         source: C:\osquery-audit\watcher_state.json
-OK   [watermarks] high-water: alerts 942 KB, sentinel_out 194 KB, snapshots 9738 KB, snetd 184 KB, disk low 169.9 GB (new this run: alerts, sentinel_out, snapshots, snetd)
+OK   [watermarks] high-water: alerts 942 KB, sentinel_out 194 KB, snapshots 9738 KB, snetd 185 KB, disk low 169.9 GB (new this run: alerts, sentinel_out, snapshots, snetd)
 OK   [alert_trend] alerts grew +1 KB since last run (now 943 KB)
         source: C:\osquery-audit\alerts.jsonl
 OK   [docker] snowflake-proxy: Up 7 hours
@@ -182,7 +182,7 @@ OK   [bound_ports] no new listening ports since baseline
 OK   [scriptblock_events] 362 script block(s) in window
 OK   [scriptblock_events] no suspicious script blocks
 OK   [network_observer] 500 connection event(s) checked against 3205 listed range(s) in 4 feed(s)
-OK   [network_observer] feeds fresh: oldest 4.9 h
+OK   [network_observer] feeds fresh: oldest 5.1 h
 OK   [network_observer] no connections to listed networks
 OK   [log_bloat] alerts at 942 KB
         source: C:\osquery-audit\alerts.jsonl
@@ -190,7 +190,7 @@ OK   [log_bloat] sentinel_out at 194 KB
         source: C:\osquery-audit\sentinel.out
 OK   [log_bloat] snapshots at 9738 KB
         source: C:\Program Files\osquery\log\osqueryd.snapshots.log
-OK   [log_bloat] snetd at 184 KB
+OK   [log_bloat] snetd at 185 KB
         source: C:\ProgramData\spectraNET\snetd.log
 WARN [privacy_tweaks] 25/30 privacy settings hardened, 5 open
 WARN [privacy_tweaks] pre-installed app suggestions: Windows may pre-install promoted apps - hardened = 0
@@ -215,6 +215,7 @@ C:\wall_eyed\
     config.py                      # DEFAULTS, MODE_SOURCES, load, apply_mode
     report.py                      # Finding, verdict, render, exit codes
     state.py                       # baseline load/save
+    tools.py                       # absolute-path resolution for docker, sc, wevtutil
     sources\                      # snapshots reader + Sources facade
     collectors\                   # processes, services, runkeys, events, connections, binds, powershell, loop
     checks\                       # one module per check, registry in __init__.py

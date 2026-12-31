@@ -43,6 +43,7 @@ DEFAULTS: dict = {
         "enabled": False, "output": None, "interval_seconds": 1800,
         "queries": ["processes_running", "services_inventory", "registry_run_keys"],
     },
+    "tools": {"docker": None},
     "checks": {},
     "output": {"format": "text", "write_to": None},
 }
