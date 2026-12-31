@@ -41,7 +41,7 @@ cd C:\wall_eyed
 python -m wall_eyed --config config.example.json
 ```
 
-No collector seed is needed — the `Sources` facade reads osquery's own `osqueryd.snapshots.log` directly.
+Inventory comes from osquery's `osqueryd.snapshots.log`; the native-event checks read the collector output named by `collectors.output` (`C:\\wall_eyed\\data\\native_events.jsonl` in this preset). Run the collectors elevated once before the verdict run.
 
 ### Standalone mode (no third-party agents)
 
@@ -60,7 +60,7 @@ The 4688 / 5156 / 5158 / 4104 collectors read the event logs, so they must run e
 
 ```powershell
 # elevated PowerShell
-python -c "from wall_eyed import config; from wall_eyed.collectors import loop; loop.write_once(config.load('config.standalone.example.json'))"
+python -c "from wall_eyed import config; from wall_eyed.collectors import loop; loop.write_once(config.load('config.example.json'))"
 ```
 
 Until a collector has written records the corresponding checks report `SKIP [name] no ... records`, which keeps the report honest about what is initialized.

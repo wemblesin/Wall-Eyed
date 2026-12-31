@@ -13,6 +13,17 @@
     "baseline": "C:\\osquery-audit\\stackcheck_baseline.json",
     "feeds_dir": "C:\\\\ProgramData\\\\spectraNET\\\\feeds"
   },
+  "collectors": {
+    "enabled": true,
+    "output": "C:\\wall_eyed\\data\\native_events.jsonl",
+    "interval_seconds": 1800,
+    "queries": [
+      "process_events",
+      "connection_events",
+      "bound_ports",
+      "scriptblock_events"
+    ]
+  },
   "checks": {
     "services": {
       "enabled": true,
