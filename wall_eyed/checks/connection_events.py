@@ -30,6 +30,8 @@ def _is_staging(path):
 
 
 def run(cfg, state, sources):
+    if not sources.available(sources.signal_for("connection_events")):
+        return [Finding("connection_events", "skipped", "connection_events source not configured")]
     events = sources.records("connection_events")
     if not events:
         return [Finding("connection_events", "skipped", "no connection_events records")]

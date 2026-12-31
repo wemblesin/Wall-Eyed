@@ -43,3 +43,8 @@ def render(cfg: dict, findings: list[Finding]) -> str:
 
 def as_dict(findings: list[Finding]) -> list[dict]:
     return [asdict(f) for f in findings]
+
+EXIT_CODES = {"GREEN": 0, "AMBER": 1, "RED": 2}
+
+def exit_code(findings):
+    return EXIT_CODES.get(verdict(findings), 0)

@@ -62,15 +62,17 @@ def load(path) -> dict:
     # utf-8-sig tolerates a UTF-8 BOM (PowerShell 5.1's Set-Content -Encoding UTF8 adds one)
     raw = json.loads(Path(path).read_text(encoding="utf-8-sig"))
     cfg = _merge(DEFAULTS, raw)
-    apply_mode(cfg)
+    apply_mode(cfg, raw)
     return cfg
 
 
-def apply_mode(cfg: dict) -> dict:
+def apply_mode(cfg: dict, raw=None) -> dict:
     mode = cfg.get("stack_mode", "full")
+    explicit = set(raw.get("sources", {}).keys()) if isinstance(raw, dict) and isinstance(raw.get("sources"), dict) else set()
     if mode in MODE_SOURCES:
         for signal, source_type in MODE_SOURCES[mode].items():
-            cfg["sources"][signal] = {"type": source_type}
+            if signal not in explicit:
+                cfg["sources"][signal] = {"type": source_type}
     return cfg
 
 

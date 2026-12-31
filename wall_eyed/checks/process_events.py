@@ -46,6 +46,8 @@ def _hit_for(name, cmd):
 
 
 def run(cfg, state, sources):
+    if not sources.available(sources.signal_for("process_events")):
+        return [Finding("process_events", "skipped", "process_events source not configured")]
     events = sources.records("process_events")
     if not events:
         return [Finding("process_events", "skipped", "no process_events records")]

@@ -14,6 +14,8 @@ RULES = [
   
   
 def run(cfg, state, sources):  
+    if not sources.available(sources.signal_for('scriptblock_events')):
+        return [Finding('scriptblock_events', 'skipped', 'scriptblock_events source not configured')]
     events = sources.records('scriptblock_events')  
     if not events:  
         return [Finding('scriptblock_events', 'skipped', 'no scriptblock_events records')]  

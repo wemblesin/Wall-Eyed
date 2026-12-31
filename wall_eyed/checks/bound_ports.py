@@ -12,6 +12,8 @@ def _port(e):
 
 
 def run(cfg, state, sources):
+    if not sources.available(sources.signal_for("bound_ports")):
+        return [Finding("bound_ports", "skipped", "bound_ports source not configured")]
     events = sources.records("bound_ports")
     if not events:
         return [Finding("bound_ports", "skipped", "no bound_ports records")]

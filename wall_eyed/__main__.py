@@ -52,7 +52,7 @@ def main(argv=None) -> int:
     out_path = cfg.get("output", {}).get("write_to")
     if out_path:
         Path(out_path).write_text(report.render(cfg, findings), encoding="utf-8")
-    return 0
+    return report.exit_code(findings)
 
 
 if __name__ == "__main__":

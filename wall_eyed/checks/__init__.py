@@ -1,7 +1,7 @@
 ﻿"""Check registry — each module exposes run(cfg, state, sources) -> list[Finding]."""
 from __future__ import annotations
 
-from . import alert_trend, bound_ports, connection_events, disk, docker, network_observer, process_events, scriptblock_events, sentinel_health, services, watermarks
+from . import alert_trend, bound_ports, connection_events, disk, docker, log_bloat, network_observer, process_events, scriptblock_events, sentinel_health, services, watermarks
 
 CHECKS = {
     "services": services.run,
@@ -15,6 +15,7 @@ CHECKS = {
     "bound_ports": bound_ports.run,
     "scriptblock_events": scriptblock_events.run,
     "network_observer": network_observer.run,
+    "log_bloat": log_bloat.run,
 }
 
 

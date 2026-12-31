@@ -61,5 +61,17 @@ class Sources:
         rows = self.records("processes_running")
         return [str(r.get("name", "")).lower() for r in rows if isinstance(r, dict)]
 
+    def signal_for(self, name):
+        """Map a query name to its configured signal (for available())."""
+        if name in ("processes_running", "services_inventory", "registry_run_keys"):
+            return "inventory"
+        if name in ("connection_events", "bound_ports"):
+            return "network"
+        if name == "scriptblock_events":
+            return "powershell"
+        if name == "process_events":
+            return "events"
+        return "none"
+
     def available(self, signal):
         return self.cfg.get("sources", {}).get(signal, {}).get("type", "none") != "none"

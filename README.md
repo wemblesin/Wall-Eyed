@@ -73,6 +73,7 @@ Until a collector has written records the corresponding checks report `SKIP [nam
 | `--check NAME` | run only this check (repeatable) |
 | `--json` | emit JSON instead of the text report |
 | `--no-save` | do not update the baseline file |
+| exit code | 0 GREEN, 1 AMBER, 2 RED |
 
 ## Stack modes
 
@@ -98,6 +99,7 @@ Plus a `sources` matrix that can be overridden per signal (`osquery`, `sysmon`, 
 | `bound_ports` | 5158 WFP permitted binds | AMBER on a new listener vs the baseline |
 | `scriptblock_events` | 4104 PowerShell ScriptBlocks | AMBER on obfuscation, cradles, AMSI bypass, credential access, persistence |
 | `network_observer` | 5156 destinations against the blocklist feeds | AMBER on a feed match; on stale feeds |
+| `log_bloat` | log sizes vs thresholds | AMBER over amber_kb |
 | `watermarks` | placeholder in v0.1 | always SKIP |
 
 Checks are **default-on**: a check runs unless the config sets `enabled: false`. Unconfigured sources show up as SKIP lines, so the report doubles as a running tally of what is present versus what is not initialized yet.
@@ -209,6 +211,7 @@ C:\wall_eyed\
     checks\bound_ports.py
     checks\scriptblock_events.py
     checks\network_observer.py
+    checks\log_bloat.py
     checks\watermarks.py           # v0.1 stub
 ```
 
