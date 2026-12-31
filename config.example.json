@@ -1,0 +1,52 @@
+{
+  "schema_version": "0.1",
+  "machine": "workstation",
+  "stack_mode": "full",
+  "paths": {
+    "audit_dir": "C:\\osquery-audit",
+    "alerts": "C:\\osquery-audit\\alerts.jsonl",
+    "watcher_state": "C:\\osquery-audit\\watcher_state.json",
+    "sentinel_out": "C:\\osquery-audit\\sentinel.out",
+    "osquery_log_dir": "C:\\Program Files\\osquery\\log",
+    "osquery_snapshots": "C:\\Program Files\\osquery\\log\\osqueryd.snapshots.log",
+    "snetd_log": "C:\\ProgramData\\spectraNET\\snetd.log",
+    "baseline": "C:\\osquery-audit\\stackcheck_baseline.json",
+    "feeds_dir": "C:\\\\ProgramData\\\\spectraNET\\\\feeds"
+  },
+  "checks": {
+    "services": {
+      "enabled": true,
+      "watch": [
+        "osqueryd.exe",
+        "python.exe",
+        "snetd.exe"
+      ]
+    },
+    "sentinel_health": {
+      "enabled": true
+    },
+    "alert_trend": {
+      "enabled": true
+    },
+    "docker": {
+      "enabled": true,
+      "watch": [
+        "snowflake-proxy",
+        "searxng"
+      ]
+    },
+    "disk": {
+      "enabled": true,
+      "drive": "C:"
+    }
+  },
+  "output": {
+    "format": "text",
+    "write_to": null
+  },
+  "native_events": {
+    "enabled": true,
+    "lookback_minutes": 15,
+    "max_events": 500
+  }
+}

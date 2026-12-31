@@ -1,0 +1,15 @@
+# build / packaging residue
+build/
+dist/
+*.egg-info/
+
+# python bytecode
+__pycache__/
+*.py[cod]
+
+# runtime state and local config
+data/
+config.json
+
+# local-only handoff notes
+Wall-Eyed Handoff*.md
