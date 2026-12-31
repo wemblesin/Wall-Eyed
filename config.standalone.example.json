@@ -1,11 +1,9 @@
 {
   "schema_version": "0.1",
-  "machine": "vm-test",
+  "machine": "windows-11",
   "stack_mode": "standalone",
   "paths": {
     "audit_dir": "C:\\wall_eyed\\data",
-    "alerts": "C:\\wall_eyed\\data\\alerts.jsonl",
-    "watcher_state": "C:\\wall_eyed\\data\\watcher_state.json",
     "baseline": "C:\\wall_eyed\\data\\baseline.json"
   },
   "collectors": {
@@ -22,16 +20,12 @@
       "scriptblock_events"
     ]
   },
+  "native_events": {
+    "enabled": true,
+    "lookback_minutes": 15,
+    "max_events": 500
+  },
   "checks": {
-    "services": {
-      "enabled": true,
-      "watch": [
-        "python.exe"
-      ]
-    },
-    "alert_trend": {
-      "enabled": true
-    },
     "disk": {
       "enabled": true,
       "drive": "C:"
@@ -40,10 +34,5 @@
   "output": {
     "format": "text",
     "write_to": null
-  },
-  "native_events": {
-    "enabled": true,
-    "lookback_minutes": 15,
-    "max_events": 500
   }
 }

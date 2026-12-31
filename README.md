@@ -35,42 +35,39 @@ This gives you the `wall-eyed` console script (on the user site's `Scripts` dire
 
 ## Quick start
 
-### Full mode (osquery + sentinel + snetd already running)
+### Preset A - Full mode (osquery + sentinel + snetd already running)
 
-```powershell
-cd C:\wall_eyed
-python -m wall_eyed --config config.example.json
-```
+1. Install the package (see `Install` above).
+2. Run the native-event collector once, elevated, to fill `collectors.output`:
 
-Inventory comes from osquery's `osqueryd.snapshots.log`; the native-event checks read the collector output named by `collectors.output` (`C:\\wall_eyed\\data\\native_events.jsonl` in this preset). Run the collectors elevated once before the verdict run.
+   ```powershell
+   python -c "from wall_eyed import config; from wall_eyed.collectors import loop; loop.write_once(config.load('config.example.json'))"
+   ```
 
-### Standalone mode (no third-party agents)
+3. Run the verdict (unprivileged):
 
-```powershell
-cd C:\wall_eyed
+   ```powershell
+   python -m wall_eyed --config config.example.json
+   ```
 
-# seed the snapshot file first (no CLI flag for collectors yet)
-python -c "from wall_eyed import config; from wall_eyed.collectors import loop; loop.write_once(config.load('config.standalone.example.json'))"
+Inventory comes from osquery's `osqueryd.snapshots.log`; the native-event checks read `collectors.output` (`C:\\wall_eyed\\data\\native_events.jsonl` in this preset).
 
-python -m wall_eyed --config config.standalone.example.json
-```
+### Preset B - Standalone mode (built-in collectors only, no third-party agents)
 
-### Windows 11 base (built-in collectors only)
+1. Install the package (see `Install` above).
+2. Run the collector once, elevated, to write `C:\\wall_eyed\\data\\snapshots.jsonl`:
 
-```powershell
-cd C:\wall_eyed
-python -c "from wall_eyed import config; from wall_eyed.collectors import loop; loop.write_once(config.load('config.windows11.example.json'))"
-python -m wall_eyed --config config.windows11.example.json
-```
+   ```powershell
+   python -c "from wall_eyed import config; from wall_eyed.collectors import loop; loop.write_once(config.load('config.standalone.example.json'))"
+   ```
 
-### Native event collectors (elevated)
+3. Run the verdict (unprivileged):
 
-The 4688 / 5156 / 5158 / 4104 collectors read the event logs, so they must run elevated or as SYSTEM. Their output is the same newline-delimited snapshot file the reader already understands, so the verdict run stays unprivileged:
+   ```powershell
+   python -m wall_eyed --config config.standalone.example.json
+   ```
 
-```powershell
-# elevated PowerShell
-python -c "from wall_eyed import config; from wall_eyed.collectors import loop; loop.write_once(config.load('config.example.json'))"
-```
+No osquery, no sentinel, no snetd: just the built-in collectors writing to `C:\\wall_eyed\\data\\`. Checks whose source is missing report `SKIP` rather than failing.
 
 Until a collector has written records the corresponding checks report `SKIP [name] no ... records`, which keeps the report honest about what is initialized.
 
@@ -143,11 +140,10 @@ If your stack differs, you change `paths` and `sources` and the verdict still wo
 
 ## Config
 
-Start from one of the three example presets:
+Start from one of the two example presets:
 
 - `config.example.json`: the workstation full preset
-- `config.standalone.example.json`: the VM standalone preset
-- `config.windows11.example.json`: the Windows 11 base preset
+- `config.standalone.example.json`: the standalone preset (built-in collectors only, no third-party agents)
 
 Key sections: `paths` (where the signal files live), `thresholds`, `sources`, `collectors`, `native_events`, `tools`, `checks`, `output`.
 
@@ -208,8 +204,7 @@ VERDICT: AMBER
 ```
 C:\wall_eyed\
   config.example.json              # workstation full preset
-  config.standalone.example.json   # VM preset
-  config.windows11.example.json    # Windows 11 base preset
+  config.standalone.example.json   # standalone preset (built-in collectors)
   pyproject.toml                   # packaging (console script: wall-eyed)
   wall_eyed\
     __main__.py                    # CLI
