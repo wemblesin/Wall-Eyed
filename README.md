@@ -104,7 +104,7 @@ Plus a `sources` matrix that can be overridden per signal (`osquery`, `sysmon`, 
 | `disk` | free space on a drive and delta since the last run | AMBER when free space drops by more than 10 GB |
 | `process_events` | 4688 process creation, command-line rules | AMBER on encoded commands, download cradles, LOLBins, hidden windows |
 | `connection_events` | 5156 WFP permitted connections | AMBER on external inbound; on user-directory outbound |
-| `bound_ports` | 5158 WFP permitted binds | AMBER on a new listener vs the baseline |
+| `bound_ports` | 5158 WFP permitted binds | AMBER on a new listener vs the baseline; entries expire after the TTL |
 | `scriptblock_events` | 4104 PowerShell ScriptBlocks | AMBER on obfuscation, cradles, AMSI bypass, credential access, persistence |
 | `network_observer` | 5156 destinations against the blocklist feeds | AMBER on a feed match; on stale feeds |
 | `log_bloat` | log sizes vs thresholds | AMBER over amber_kb |
@@ -171,7 +171,7 @@ OK   [alert_trend] alerts grew +1 KB since last run (now 943 KB)
         source: C:\osquery-audit\alerts.jsonl
 OK   [docker] snowflake-proxy: Up 7 hours
 OK   [docker] searxng: Up 7 hours
-OK   [disk] 169.9 GB free (-0.0 GB since last run)
+OK   [disk] 169.9 GB free (+0.0 GB since last run)
         source: C:
 OK   [process_events] 500 process creation event(s) in window
 OK   [process_events] no suspicious command lines
@@ -182,7 +182,7 @@ OK   [bound_ports] no new listening ports since baseline
 OK   [scriptblock_events] 362 script block(s) in window
 OK   [scriptblock_events] no suspicious script blocks
 OK   [network_observer] 500 connection event(s) checked against 3205 listed range(s) in 4 feed(s)
-OK   [network_observer] feeds fresh: oldest 5.1 h
+OK   [network_observer] feeds fresh: oldest 5.2 h
 OK   [network_observer] no connections to listed networks
 OK   [log_bloat] alerts at 942 KB
         source: C:\osquery-audit\alerts.jsonl

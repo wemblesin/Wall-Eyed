@@ -25,6 +25,7 @@ DEFAULTS: dict = {
     "thresholds": {
         "alert_growth_amber_kb": 50,
         "state_fresh_seconds": 300,
+        "bound_ports_ttl_hours": 168,
         "disk_delta_gb": 10,
         "snetd_feed_stale_hours": 13,
         "log_bloat": {
