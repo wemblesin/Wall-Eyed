@@ -1,4 +1,4 @@
-﻿"""collectors.loop — tick loop writing snapshot records in osquery's shape."""
+"""collectors.loop -- tick loop writing snapshot records in osquery shape."""
 from __future__ import annotations
 
 import json
@@ -25,12 +25,13 @@ def write_once(cfg: dict) -> None:
     path = Path(out)
     path.parent.mkdir(parents=True, exist_ok=True)
     enabled = cfg.get("collectors", {}).get("queries", list(QUERIES))
-    with path.open("a", encoding="utf-8") as fh:
-        for name in enabled:
-            fn = QUERIES.get(name)
-            if fn is None:
-                continue
-            fh.write(json.dumps({"name": name, "snapshot": fn()}) + "\n")
+    lines = []
+    for name in enabled:
+        fn = QUERIES.get(name)
+        if fn is None:
+            continue
+        lines.append(json.dumps({"name": name, "snapshot": fn()}))
+    path.write_text(chr(10).join(lines) + chr(10), encoding="utf-8")
 
 
 def run(cfg: dict) -> None:  # pragma: no cover
