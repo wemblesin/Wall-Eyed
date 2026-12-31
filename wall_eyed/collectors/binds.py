@@ -48,7 +48,7 @@ def collect(cfg=None):
             'name': app.rsplit('\\', 1)[-1],  
             'path': app,  
             'protocol': fields.get('Protocol', ''),  
-            'local_addr': fields.get('LocalAddress', ''),  
-            'local_port': fields.get('LocalPort', ''),  
+            'local_addr': fields.get('SourceAddress') or fields.get('LocalAddress', ''),  
+            'local_port': fields.get('SourcePort') or fields.get('LocalPort', ''),  
         })  
     return rows 

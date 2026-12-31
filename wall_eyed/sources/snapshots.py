@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from typing import Iterator
 
-MAX_LINE = 200_000
+MAX_LINE = 4_000_000
 
 
 def iter_records(path) -> Iterator[dict]:
