@@ -24,7 +24,7 @@ The collector output holds real event content: command lines, PowerShell script 
 
 - Not an enforcer. It reports a verdict; it never blocks, quarantines, or changes settings.
 - No auto-update and no remote config. What you cloned is what runs.
-- docker, sc, and wevtutil are resolved to absolute paths before they are invoked (see tools.py). sc and wevtutil come from SystemRoot/System32; docker comes from config tools.docker or a known install location. A bare name is used only if no absolute candidate exists.
+- No network, no sockets, no listener of its own; it reads files and invokes the three tools named in the trust boundary.
 
 ## Reporting
 
