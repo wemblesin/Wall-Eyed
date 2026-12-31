@@ -108,7 +108,7 @@ Plus a `sources` matrix that can be overridden per signal (`osquery`, `sysmon`, 
 | `scriptblock_events` | 4104 PowerShell ScriptBlocks | AMBER on obfuscation, cradles, AMSI bypass, credential access, persistence |
 | `network_observer` | 5156 destinations against the blocklist feeds | AMBER on a feed match; on stale feeds |
 | `log_bloat` | log sizes vs thresholds | AMBER over amber_kb |
-| `watermarks` | placeholder in v0.1 | always SKIP |
+| `watermarks` | all-time high-water of log sizes; low-water of free disk | always OK; notes when a mark is set |
 
 Checks are **default-on**: a check runs unless the config sets `enabled: false`. Unconfigured sources show up as SKIP lines, so the report doubles as a running tally of what is present versus what is not initialized yet.
 
@@ -165,11 +165,12 @@ OK   [sentinel_health] no loop errors in current run
         source: C:\osquery-audit\sentinel.out
 OK   [sentinel_health] watcher_state is fresh
         source: C:\osquery-audit\watcher_state.json
-OK   [alert_trend] alerts grew +7 KB since last run (now 940 KB)
+OK   [watermarks] high-water: alerts 942 KB, sentinel_out 194 KB, snapshots 9568 KB, snetd 184 KB, disk low 169.9 GB
+OK   [alert_trend] alerts grew +0 KB since last run (now 942 KB)
         source: C:\osquery-audit\alerts.jsonl
-OK   [docker] snowflake-proxy: Up 6 hours
-OK   [docker] searxng: Up 6 hours
-OK   [disk] 170.2 GB free (-0.7 GB since last run)
+OK   [docker] snowflake-proxy: Up 7 hours
+OK   [docker] searxng: Up 7 hours
+OK   [disk] 169.9 GB free (-0.0 GB since last run)
         source: C:
 OK   [process_events] 500 process creation event(s) in window
 OK   [process_events] no suspicious command lines
@@ -180,17 +181,16 @@ OK   [bound_ports] no new listening ports since baseline
 OK   [scriptblock_events] 362 script block(s) in window
 OK   [scriptblock_events] no suspicious script blocks
 OK   [network_observer] 500 connection event(s) checked against 3205 listed range(s) in 4 feed(s)
-OK   [network_observer] feeds fresh: oldest 4.2 h
+OK   [network_observer] feeds fresh: oldest 4.5 h
 OK   [network_observer] no connections to listed networks
-OK   [log_bloat] alerts at 940 KB
+OK   [log_bloat] alerts at 942 KB
         source: C:\osquery-audit\alerts.jsonl
 OK   [log_bloat] sentinel_out at 194 KB
         source: C:\osquery-audit\sentinel.out
-OK   [log_bloat] snapshots at 9403 KB
+OK   [log_bloat] snapshots at 9568 KB
         source: C:\Program Files\osquery\log\osqueryd.snapshots.log
 OK   [log_bloat] snetd at 184 KB
         source: C:\ProgramData\spectraNET\snetd.log
-SKIP [watermarks] watermarks check not implemented in v0.1
 ============================================================
 VERDICT: GREEN
 ```
