@@ -68,7 +68,8 @@ def run(cfg, state, sources) -> list[Finding]:
         out.append(Finding("bound_ports", "green", "baseline established"))
         return out
 
-    stale = [k for k, seen in prev.items() if now - seen > ttl]
+    stale = [k for k, seen in prev.items() if now - seen > ttl and k not in listeners]
+    # retire only entries that are stale AND gone this run; a stale entry that is still listening just gets refreshed below
     for k in stale:
         del prev[k]
 
