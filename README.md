@@ -18,7 +18,7 @@ v0.1.0, schema 0.1.
 ## Requirements
 
 - Windows (the collectors use `winreg`, `sc`, and the Security / PowerShell event logs).
-- Python 3.8 or newer.
+- Python 3.8 or newer, declared in `pyproject.toml`; developed on 3.12.
 - `psutil` — only if you run the collectors (standalone mode): `python -m pip install psutil`
 - Optional: the Docker CLI on PATH if you configure the `docker` check.
 - **Elevation for the native event collectors only.** Reading the Security and PowerShell Operational logs needs an elevated (or SYSTEM) run; the verdict run itself stays unprivileged.
@@ -62,7 +62,6 @@ python -c "from wall_eyed import config; from wall_eyed.collectors import loop; 
 python -m wall_eyed --config config.windows11.example.json
 ```
 
-
 ### Native event collectors (elevated)
 
 The 4688 / 5156 / 5158 / 4104 collectors read the event logs, so they must run elevated or as SYSTEM. Their output is the same newline-delimited snapshot file the reader already understands, so the verdict run stays unprivileged:
@@ -82,7 +81,8 @@ Until a collector has written records the corresponding checks report `SKIP [nam
 | `--check NAME` | run only this check (repeatable) |
 | `--json` | emit JSON instead of the text report |
 | `--no-save` | do not update the baseline file |
-| exit code | 0 GREEN, 1 AMBER, 2 RED |
+
+Exit code: 0 GREEN, 1 AMBER, 2 RED.
 
 ## Stack modes
 
@@ -90,9 +90,8 @@ Until a collector has written records the corresponding checks report `SKIP [nam
 |---|---|---|---|---|
 | `full` | osquery | sysmon | snetd | native |
 | `standalone` | collector | native | native | native |
-| `hybrid` | configurable per signal | | | |
 
-Plus a `sources` matrix that can be overridden per signal (`osquery`, `sysmon`, `snetd`, `collector`, `native`, `none`). A missing source produces a `skipped` finding — never an error.
+Plus a `sources` matrix that can be overridden per signal (`osquery`, `sysmon`, `snetd`, `collector`, `native`, `none`). A missing source produces a `skipped` finding, never an error.
 
 ## What it checks
 
@@ -115,7 +114,7 @@ Checks are **default-on**: a check runs unless the config sets `enabled: false`.
 
 ## Native event sources
 
-Four collectors fill the gap where Sysmon would normally sit. Each writes ('name': ..., 'snapshot': ...) records to the same JSONL file the osquery snapshots use:
+Four collectors fill the gap where Sysmon would normally sit. Each writes osquery-shaped records, a name plus a snapshot list, to the same JSONL file the osquery snapshots use:
 
 | EID | collector | query name |
 |---|---|---|
@@ -130,24 +129,23 @@ They are gated by the `native_events` config block (`enabled`, `lookback_minutes
 
 ## What the example presets assume
 
-Wall-Eyed reads *signals*, not products. A signal is a file or an event log it can look at; the config says where that file is. Two shipped presets (`config.example.json`, `config.standalone.example.json`) point at one particular stack, and a couple of its pieces are not off-the-shelf software. The third, `config.windows11.example.json`, is the plain Windows 11 starting point: built-in collectors only, no external agents.
+Wall-Eyed reads *signals*, not products. A signal is a file or an event log it can look at; the config says where that file is. Two shipped presets (`config.example.json`, `config.standalone.example.json`) point at one particular stack, and a couple of its pieces are not off-the-shelf software.
 
 - **osquery** — third-party. Supplies `processes_running`, `services_inventory`, `registry_run_keys` through its snapshot log.
 - **Sysmon / Windows event logs** — third-party (Sysmon) or built in (Security 4688/5156/5158, PowerShell 4104). Wall-Eyed reads both the same way: parsed events, not a vendor API.
 - **sentinel** — not a product you install. It is a homegrown Python watchdog (`sentinel.py`) that tails the osquery snapshots and polls the event logs into `alerts.jsonl`, a state file (`watcher_state.json`) and a log (`sentinel.out`). Where another stack uses a different watcher, point `paths.alerts`, `paths.watcher_state` and `paths.sentinel_out` at that watcher’s output; the `sentinel_health` and `alert_trend` checks only look for loop-error lines and file growth.
 - **snetd / spectraNET** — also homegrown: a network observer that matches connections against public blocklists and writes `snetd.log` plus the feed files in `paths.feeds_dir`. `network_observer` reproduces its alerting half from the same feeds, so you can run that check with or without snetd present.
-- **Docker** — third-party. The `docker` check is the only place a foreign CLI is called (`docker ps`).
+- **Docker** — third-party. The `docker` check runs `docker ps`; the collectors run `sc query` and `wevtutil qe`. Those three are the only external binaries Wall-Eyed invokes.
 
 If your stack differs, you change `paths` and `sources` and the verdict still works; a signal you do not have reports `SKIP`, not an error. The standalone preset is the extreme case: no osquery, no sentinel, no snetd — just the built-in collectors writing to `C:\wall_eyed\data\`.
-
 
 ## Config
 
 Start from one of the three example presets:
 
-- `config.example.json` — the workstation full preset (paths — `C:\osquery-audit`, the osquery log, `snetd.log`, `feeds_dir`)
-- `config.standalone.example.json` — the VM standalone preset (collector output in `C:\wall_eyed\data\`)
-- `config.windows11.example.json` — the Windows 11 base preset (built-in collectors only; no external agents)
+- `config.example.json`: the workstation full preset
+- `config.standalone.example.json`: the VM standalone preset
+- `config.windows11.example.json`: the Windows 11 base preset
 
 Key sections: `paths` (where the signal files live), `thresholds`, `sources`, `collectors`, `native_events`, `checks`, `output`.
 
@@ -155,10 +153,10 @@ Config loading is BOM-tolerant (`utf-8-sig`), because PowerShell 5.1's `Set-Cont
 
 ## Example output
 
-Full mode on the workstation:
+Full mode, all signals initialized:
 
 ```
-Wall-Eyed — WORKSTATION — GREEN
+Wall-Eyed — workstation — GREEN
 ============================================================
 OK   [services] osqueryd.exe running
 OK   [services] python.exe running
@@ -167,35 +165,32 @@ OK   [sentinel_health] no loop errors in current run
         source: C:\osquery-audit\sentinel.out
 OK   [sentinel_health] watcher_state is fresh
         source: C:\osquery-audit\watcher_state.json
-OK   [alert_trend] alerts grew +1 KB since last run (now 770 KB)
+OK   [alert_trend] alerts grew +7 KB since last run (now 940 KB)
         source: C:\osquery-audit\alerts.jsonl
-OK   [docker] snowflake-proxy: Up About an hour
-OK   [docker] searxng: Up About an hour
-OK   [disk] 153.3 GB free (-0.0 GB since last run)
+OK   [docker] snowflake-proxy: Up 6 hours
+OK   [docker] searxng: Up 6 hours
+OK   [disk] 170.2 GB free (-0.7 GB since last run)
         source: C:
+OK   [process_events] 500 process creation event(s) in window
+OK   [process_events] no suspicious command lines
+OK   [connection_events] 500 connection event(s) in window (368 inbound)
+OK   [connection_events] no notable connections
+OK   [bound_ports] 0 listening port(s) in window (500 ephemeral ignored)
+OK   [bound_ports] no new listening ports since baseline
+OK   [scriptblock_events] 362 script block(s) in window
+OK   [scriptblock_events] no suspicious script blocks
+OK   [network_observer] 500 connection event(s) checked against 3205 listed range(s) in 4 feed(s)
+OK   [network_observer] feeds fresh: oldest 4.2 h
+OK   [network_observer] no connections to listed networks
+OK   [log_bloat] alerts at 940 KB
+        source: C:\osquery-audit\alerts.jsonl
+OK   [log_bloat] sentinel_out at 194 KB
+        source: C:\osquery-audit\sentinel.out
+OK   [log_bloat] snapshots at 9403 KB
+        source: C:\Program Files\osquery\log\osqueryd.snapshots.log
+OK   [log_bloat] snetd at 184 KB
+        source: C:\ProgramData\spectraNET\snetd.log
 SKIP [watermarks] watermarks check not implemented in v0.1
-SKIP [process_events] no process_events records
-SKIP [connection_events] no connection_events records
-SKIP [bound_ports] no bound_ports records
-SKIP [scriptblock_events] no scriptblock_events records
-SKIP [network_observer] no connection_events records
-============================================================
-VERDICT: GREEN
-```
-
-Standalone mode in the Windows 11 VM:
-
-```
-Wall-Eyed — vm-test — GREEN
-============================================================
-OK   [services] python.exe running
-OK   [disk] 33.7 GB free (-0.0 GB since last run)
-        source: C:
-SKIP [sentinel_health] sentinel.out not found
-SKIP [sentinel_health] watcher_state not found
-SKIP [watermarks] watermarks check not implemented in v0.1
-SKIP [alert_trend] alerts.jsonl not found
-SKIP [docker] no containers configured
 ============================================================
 VERDICT: GREEN
 ```
@@ -209,41 +204,19 @@ C:\wall_eyed\
   config.windows11.example.json    # Windows 11 base preset
   pyproject.toml                   # packaging (console script: wall-eyed)
   wall_eyed\
-    __init__.py                    # version 0.1.0
     __main__.py                    # CLI
     config.py                      # DEFAULTS, MODE_SOURCES, load, apply_mode
-    report.py                      # Finding, verdict, render
+    report.py                      # Finding, verdict, render, exit codes
     state.py                       # baseline load/save
-    sources\__init__.py            # Sources facade
-    sources\snapshots.py           # newline-delimited snapshot reader
-    collectors\processes.py        # psutil to processes_running
-    collectors\services.py         # sc query to services_inventory
-    collectors\runkeys.py          # winreg HKLM Run/RunOnce to registry_run_keys
-    collectors\events.py           # 4688 to process_events
-    collectors\connections.py      # 5156 to connection_events
-    collectors\binds.py            # 5158 to bound_ports
-    collectors\powershell.py       # 4104 to scriptblock_events
-    collectors\loop.py             # write_once / run
-    checks\__init__.py             # CHECKS registry + enabled
-    checks\services.py
-    checks\sentinel_health.py
-    checks\alert_trend.py
-    checks\docker.py
-    checks\disk.py
-    checks\process_events.py
-    checks\connection_events.py
-    checks\bound_ports.py
-    checks\scriptblock_events.py
-    checks\network_observer.py
-    checks\log_bloat.py
-    checks\watermarks.py           # v0.1 stub
+    sources\                      # snapshots reader + Sources facade
+    collectors\                   # processes, services, runkeys, events, connections, binds, powershell, loop
+    checks\                       # one module per check, registry in __init__.py
 ```
 
 Runtime state (standalone) lives in `C:\wall_eyed\data\` — `snapshots.jsonl` and `baseline.json`.
 
 ## Limitations (v0.1)
 
-- `watermarks` is a stub (always skipped).
 - `collectors/services.py` leaves `path` empty (parses `sc query` for name and start type only).
 - Native event checks read from a collector snapshot, not a live query — the collector must run (elevated) before the check sees data.
 - The network observer matches destinations only; it does not measure bytes per application (snetd's metering half is not replicated), and it does not resolve hostnames.
