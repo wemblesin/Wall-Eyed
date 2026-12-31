@@ -119,6 +119,19 @@ They are gated by the `native_events` config block (`enabled`, `lookback_minutes
 
 **The network observer** (`checks/network_observer`) matches `connection_events` destinations against the spectraNET feed files in `paths.feeds_dir` — `spamhaus-drop.txt`, `spamhaus-dropv6.txt`, `tor-exits.txt`, `feodo.txt` — and also warns when the feeds are older than `thresholds.snetd_feed_stale_hours` (default 13 h).
 
+## What the example presets assume
+
+Wall-Eyed reads *signals*, not products. A signal is a file or an event log it can look at; the config says where that file is. The shipped presets (`config.example.json`, `config.standalone.example.json`) point at one particular stack, and a couple of its pieces are not off-the-shelf software:
+
+- **osquery** — third-party. Supplies `processes_running`, `services_inventory`, `registry_run_keys` through its snapshot log.
+- **Sysmon / Windows event logs** — third-party (Sysmon) or built in (Security 4688/5156/5158, PowerShell 4104). Wall-Eyed reads both the same way: parsed events, not a vendor API.
+- **sentinel** — not a product you install. It is a homegrown Python watchdog (`sentinel.py`) that tails the osquery snapshots and polls the event logs into `alerts.jsonl`, a state file (`watcher_state.json`) and a log (`sentinel.out`). Where another stack uses a different watcher, point `paths.alerts`, `paths.watcher_state` and `paths.sentinel_out` at that watcher’s output; the `sentinel_health` and `alert_trend` checks only look for loop-error lines and file growth.
+- **snetd / spectraNET** — also homegrown: a network observer that matches connections against public blocklists and writes `snetd.log` plus the feed files in `paths.feeds_dir`. `network_observer` reproduces its alerting half from the same feeds, so you can run that check with or without snetd present.
+- **Docker** — third-party. The `docker` check is the only place a foreign CLI is called (`docker ps`).
+
+If your stack differs, you change `paths` and `sources` and the verdict still works; a signal you do not have reports `SKIP`, not an error. The standalone preset is the extreme case: no osquery, no sentinel, no snetd — just the built-in collectors writing to `C:\wall_eyed\data\`.
+
+
 ## Config
 
 Start from one of the two example presets:
@@ -229,6 +242,10 @@ Runtime state (standalone) lives in `C:\wall_eyed\data\` — `snapshots.jsonl` a
 ## Fidelity notes
 
 Python can replicate spectraNET's observation layer (connection attribution via psutil or WFP 5156, the same public blocklists, the port-80 heuristic) but not packet-level plaintext proof without a capture driver. Windows-native audit events can replace Sysmon coverage at lower fidelity (polling/audit versus kernel driver). The collectors near-identically replace the surface of osquery that Wall-Eyed uses (processes, services, run keys).
+
+## Security
+
+See [SECURITY.md](SECURITY.md) for the trust boundary: what it reads, what it runs, and what it never does.
 
 ## License
 
